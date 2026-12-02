@@ -20,7 +20,7 @@ class CostInjectionNode(Node):
             reliability=QoSReliabilityPolicy.RELIABLE
         )
 
-        self.publisher_ = self.create_publisher(OccupancyGrid, '/mapa_de_costes', qos_profile)
+        self.publisher_ = self.create_publisher(OccupancyGrid, '/cost_map', qos_profile)
 
         timer_period = 2.0
         self.timer = self.create_timer(timer_period, self.publish_map)
@@ -29,9 +29,9 @@ class CostInjectionNode(Node):
 
         self.get_logger().info('Starting cost injection')
         self.resolution = 0.1
-        self.cost_library = load_cost_library(str(config_dir() / 'costes_preestablecidos.json'))
+        self.cost_library = load_cost_library(str(config_dir() / 'cost_library.json'))
 
-        self.detected_objects = load_environment_json(config_dir() / 'ejemplo_natalia.json')
+        self.detected_objects = load_environment_json(config_dir() / 'maps' / 'simple_map.json')
 
         self.base_costmap = None
         if self.detected_objects and self.cost_library:
@@ -59,14 +59,14 @@ class CostInjectionNode(Node):
             self.get_logger().error(f"Invalid /active_constraints payload: {e}")
             return
 
-        constraints = data.get('restricciones', [])
-        preferences = data.get('preferencias', [])
+        constraints = data.get('constraints', [])
+        preferences = data.get('preferences', [])
 
         updated_costmap = apply_semantic_overlay(
             self.base_costmap, self.detected_objects, self.origin_x, self.origin_y, self.resolution, constraints, preferences
         )
         self.get_logger().info(
-            f"Recalculando mapa de costes: {len(constraints)} restriccion(es), {len(preferences)} preferencia(s) activas."
+            f"Recalculating cost map: {len(constraints)} constraint(s), {len(preferences)} active preference(s)."
         )
         self.publish_costmap(updated_costmap)
 

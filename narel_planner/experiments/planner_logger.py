@@ -28,7 +28,7 @@ def extract_new_hk_entries(previous_tail, new_tail):
     return new_tail
 
 def parse_hk_success(entry):
-    prefix = "completado -> "
+    prefix = "completed -> "
     if entry.startswith(prefix):
         return entry[len(prefix):]
     return None
@@ -58,7 +58,7 @@ class PlannerLogger:
         self.target_fifo = []
         self._last_hk_tail = []
         self._last_retry_count_seen = {}
-        self.last_active_constraints = {"restricciones": [], "preferencias": []}
+        self.last_active_constraints = {"constraints": [], "preferences": []}
 
     def on_planning_event(self, event):
         interaction_id = event['interaction_id']
@@ -95,7 +95,7 @@ class PlannerLogger:
             self._finalize_interaction(interaction_id, forced_summary="no_execution")
 
     def on_cognitive_state(self, state):
-        new_tail = state.get('historial_Hk', [])
+        new_tail = state.get('history_Hk', [])
         new_entries = extract_new_hk_entries(self._last_hk_tail, new_tail)
         self._last_hk_tail = list(new_tail)
 

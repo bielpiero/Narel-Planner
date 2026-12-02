@@ -43,7 +43,7 @@ class SapExecutor:
         if discard:
             if self.current_action is not None:
                 self.current_action.status = ActionStatus.FAILED
-                self._notify_history(f"descartada -> {self.current_action.target}")
+                self._notify_history(f"discarded -> {self.current_action.target}")
                 self._goal_handle = None
                 self._goal_in_flight = False
                 self.current_action = None
@@ -55,7 +55,7 @@ class SapExecutor:
                 self._goal_in_flight = False
                 self.current_action.status = ActionStatus.PENDING
                 self.pending_actions.append(self.current_action)
-                self._notify_history(f"interrumpida y guardada para retomar -> {self.current_action.target}")
+                self._notify_history(f"interrupted and queued for resumption -> {self.current_action.target}")
                 self.current_action = None
 
         self._send_next_action()
@@ -66,7 +66,7 @@ class SapExecutor:
             return
 
         if not self.pending_actions:
-            self.node.get_logger().info("Cola vacia: la silla ha llegado a su destino final.")
+            self.node.get_logger().info("Queue empty: the wheelchair has reached its final destination.")
             self.current_action = None
             return
 
@@ -74,11 +74,11 @@ class SapExecutor:
         next_action.status = ActionStatus.IN_PROGRESS
         self.current_action = next_action
         self._goal_in_flight = True
-        self.node.get_logger().info(f"Accion activa (Gk): {next_action.target}.")
+        self.node.get_logger().info(f"Active action (Gk): {next_action.target}.")
         self._send_nav2_goal(next_action)
 
     def _send_nav2_goal(self, action):
-        self.node.get_logger().info("Esperando al servidor de accion 'NavigateThroughPoses'...")
+        self.node.get_logger().info("Waiting for action server 'NavigateThroughPoses'...")
         self.nav_client.wait_for_server()
 
         x, y, theta = self.room_data[action.target]
@@ -98,7 +98,7 @@ class SapExecutor:
         goal_msg.poses.append(pose)
 
         self.node.get_logger().info(
-            f"Enviando destino a Nav2: {action.target}. Quedan en cola (Pk): {len(self.pending_actions)}."
+            f"Sending destination to Nav2: {action.target}. Remaining in queue (Pk): {len(self.pending_actions)}."
         )
         send_goal_future = self.nav_client.send_goal_async(goal_msg)
         send_goal_future.add_done_callback(self._goal_response_callback)
@@ -108,8 +108,8 @@ class SapExecutor:
         goal_handle = future.result()
 
         if not goal_handle.accepted:
-            rejected_name = self.current_action.target if self.current_action is not None else "desconocido"
-            self.node.get_logger().error(f"La meta fue rechazada por Nav2: {rejected_name}.")
+            rejected_name = self.current_action.target if self.current_action is not None else "unknown"
+            self.node.get_logger().error(f"Goal rejected by Nav2: {rejected_name}.")
             self._handle_action_failure(FailureReason.REJECTED_BY_NAV2)
             return
 
@@ -123,25 +123,25 @@ class SapExecutor:
     def _reached_goal_callback(self, future, goal_handle):
         if goal_handle is not self._goal_handle:
 
-            self.node.get_logger().info("Resultado tardio de una accion ya sustituida; se ignora.")
+            self.node.get_logger().info("Ignoring late result of a replaced action.")
             return
 
         status = future.result().status
-        reached_name = self.current_action.target if self.current_action is not None else "desconocido"
+        reached_name = self.current_action.target if self.current_action is not None else "unknown"
 
         if status == GoalStatus.STATUS_SUCCEEDED:
-            self.node.get_logger().info(f"Destino alcanzado: {reached_name}.")
+            self.node.get_logger().info(f"Destination reached: {reached_name}.")
             if self.current_action is not None:
                 self.current_action.status = ActionStatus.COMPLETED
                 self.feedback_manager.record_success(self.current_action)
-            self._notify_history(f"completado -> {reached_name}")
+            self._notify_history(f"completed -> {reached_name}")
             self.current_action = None
             self._goal_handle = None
             self._send_next_action()
             self._notify_state_changed()
             return
 
-        self.node.get_logger().warn(f"El objetivo a '{reached_name}' termino sin exito (status={status}).")
+        self.node.get_logger().warn(f"The goal for '{reached_name}' did not succeed (status={status}).")
         self._handle_action_failure(FailureReason.NOT_REACHED)
 
     def _handle_action_failure(self, reason):
@@ -162,7 +162,7 @@ class SapExecutor:
             action.status = ActionStatus.PENDING
             self.pending_actions.insert(0, action)
             self._notify_history(
-                f"reintento {action.retry_count}/{self.replanning_policy.max_retries} en "
+                f"retry {action.retry_count}/{self.replanning_policy.max_retries} in "
                 f"{self.replanning_policy.retry_delay_seconds}s ({reason.value}) -> {action.target}"
             )
             self._notify_replanning_event(outcome, decision)
@@ -172,7 +172,7 @@ class SapExecutor:
 
         action.status = ActionStatus.FAILED
         self._notify_history(
-            f"fallo definitivo tras {action.retry_count} reintento(s) ({reason.value}) -> {action.target}"
+            f"final failure after {action.retry_count} retry attempt(s) ({reason.value}) -> {action.target}"
         )
         self._notify_replanning_event(outcome, decision)
         self._send_next_action()

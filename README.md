@@ -1,10 +1,10 @@
 # NAREL-Planner
 
-Baseline reorganizada a partir de los 11 archivos originales. No modifica la política de planificación, los prompts, los mensajes ROS ni los algoritmos existentes. Se han separado el logger puro y su adaptador ROS, actualizado imports y centralizado rutas. Se conserva el aviso Apache original del launch de Nav2.
+Semantic navigation baseline with ROS 2, Nav2 and Ollama. Source identifiers, prompts, messages, configuration keys and example map labels use English. Spanish command phrases remain as input aliases, not as interface identifiers.
 
-## Instalación y pruebas
+## Install and test
 
-Desde la raíz del repositorio, con Python 3.10+:
+From the repository root, using Python 3.10+:
 
 ```bash
 python -m pip install -r requirements-dev.txt
@@ -12,37 +12,51 @@ python -m pytest -q
 python -m compileall -q narel_planner launch
 ```
 
-ROS 2 y Nav2 se instalan por separado según la distribución utilizada en el robot. Este repositorio todavía no incluye un paquete ament/colcon. Ejecutar desde la raíz con el entorno ROS cargado. No se ha comprobado la compatibilidad con una distribución concreta.
+ROS 2 and Nav2 must be installed separately. This is a source-layout project, not an installed ament package. Use the same Nav2 distribution as the original implementation.
 
-## Archivos originales pendientes
+## Configuration
 
-- `cost_module.py`: colocar en `narel_planner/environment/` (debe proporcionar `load_cost_library`, `complex_cost_injection`, `apply_semantic_overlay`).
-- `config/costes_preestablecidos.json`
-- `config/ejemplo_natalia.json`
-- `config/mi_configuracion.yaml`
-- Si existen: configuración RViz, árbol de comportamiento personalizado, launch general y scripts de experimentos originales.
+- `config/maps/simple_map.json`: original four-room circuit, translated labels.
+- `config/cost_library.json`: original numerical costs, English object categories.
+- `config/nav2_params.yaml`: original Nav2 parameters with renamed custom layer and topics.
+- `NAREL_CONFIG_DIR`, `NAREL_RESULTS_DIR`: optional path overrides.
 
-No se incluyen sustitutos ficticios. El nodo de costes no puede ejecutarse sin esos archivos. El mapa se comparte entre el nodo semántico y el de costes. `NAREL_CONFIG_DIR` y `NAREL_RESULTS_DIR` permiten cambiar las rutas.
+## Run (simulation only)
 
-## Ejecución prevista (tras recuperar las dependencias)
-
-En terminales separadas, con ROS 2 cargado y desde la raíz:
+In separate terminals with ROS 2 sourced and the repository root as the working directory:
 
 ```bash
 ollama pull phi3
-ros2 launch "$PWD/launch/navigation_launch.py" params_file:="$PWD/config/mi_configuracion.yaml"
+ros2 launch "$PWD/launch/navigation_launch.py" params_file:="$PWD/config/nav2_params.yaml"
 python -m narel_planner.ros.cost_injection_node
 python -m narel_planner.ros.navigation_node
 python -m narel_planner.ros.planner_logger_node
 python -m narel_planner.simulation.wheelchair_simulator
 ```
 
-Ollama debe estar sirviendo en localhost:11434. Comprobar la cadena TF map→odom→base_link y los topics definidos por el YAML antes de lanzar comandos. El simulador publica un láser ficticio despejado; nunca usarlo como sensor de seguridad de la silla real.
+Ollama must be running on localhost:11434. Verify the map-to-odom-to-base_link transform chain and Nav2 velocity topics before sending commands. The dummy scan is for simulation only and must never be used as a physical safety sensor.
 
-## Resultados
+```bash
+ros2 topic pub --once /user_command std_msgs/msg/String "{data: 'Go to the living room'}"
+```
 
-`results/logs/`: CSV y JSON reales generados por el logger. `results/images/` y `results/tables/`: reservados para análisis experimental posterior. `scripts/`: reservado para herramientas de reproducción y análisis. No hay resultados de navegación generados en esta entrega.
+## Interface migration
 
-## Validación
+| Previous | Current |
+|---|---|
+| /comando_usuario | /user_command |
+| /mapa_de_costes | /cost_map |
+| /scan_fantasma | /dummy_scan |
+| /solicitud_aclaracion | /clarification_request |
+| mapa_semantico | semantic_map |
+| restricciones | constraints |
+| preferencias | preferences |
+| objetivo_activo_Gk | active_goal_Gk |
+| pendientes_Pk | pending_actions_Pk |
+| historial_Hk | history_Hk |
 
-Seis pruebas unitarias ejecutadas sin ROS: grounding, política de reintentos, diferencias SAP, historial, lectura de mapas y escritura del logger. No se han ejecutado Ollama, Nav2 ni simulación. Consultar `docs/audit.md`.
+Update external publishers, subscribers and recorded-data consumers accordingly. Translated prompts may change model behavior; Ollama integration has not been tested.
+
+## Results
+
+Logs go to `results/logs/`; optional cost-map images go to `results/images/`. Tables and experiment scripts have dedicated directories. See `docs/audit.md` for limitations.

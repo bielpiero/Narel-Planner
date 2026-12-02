@@ -24,7 +24,7 @@ class WheelchairSimulator(Node):
 
         self.create_timer(0.02, self.update_pose)
 
-        self.scan_publisher = self.create_publisher(LaserScan, '/scan_fantasma', 10)
+        self.scan_publisher = self.create_publisher(LaserScan, '/dummy_scan', 10)
         self.create_timer(0.1, self.publish_fake_scan)
 
         self.get_logger().info("Wheelchair simulator started. Waiting for commands on /cmd_vel_monitor_out...")

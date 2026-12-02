@@ -1,0 +1,106 @@
+{
+    "environment_name": "constraint_circuit",
+    "rooms": [
+        {
+            "name": "kitchen",
+            "position_x": 0,
+            "position_y": 0,
+            "width": 10,
+            "height": 3,
+            "orientation": 0,
+            "objects": [],
+            "spatial_relation": null
+        },
+        {
+            "name": "left corridor",
+            "position_x": 0,
+            "position_y": 3,
+            "width": 3,
+            "height": 4,
+            "orientation": 0,
+            "objects": [],
+            "spatial_relation": {
+                "reference_room": "start",
+                "direction": "north",
+                "gap": 0
+            }
+        },
+        {
+            "name": "right corridor",
+            "position_x": 7,
+            "position_y": 3,
+            "width": 3,
+            "height": 4,
+            "orientation": 0,
+            "objects": [],
+            "spatial_relation": {
+                "reference_room": "start",
+                "direction": "north",
+                "gap": 0
+            }
+        },
+        {
+            "name": "living room",
+            "position_x": 0,
+            "position_y": 7,
+            "width": 10,
+            "height": 3,
+            "orientation": 0,
+            "objects": [
+                {
+                    "object_id": "corner_plant",
+                    "object_class": "table",
+                    "navigable": false,
+                    "position_x": 5,
+                    "position_y": 9.4,
+                    "width": 0.8,
+                    "height": 0.8,
+                    "shape": "rectangle",
+                    "orientation": 0
+                }
+            ],
+            "spatial_relation": {
+                "reference_room": "start",
+                "direction": "north",
+                "gap": 0
+            }
+        }
+    ],
+    "connections": [
+        {
+            "origin_room": "kitchen",
+            "destination_room": "left corridor",
+            "connection_type": "door",
+            "width": 1.5,
+            "wall_position": "north",
+            "wall_offset": 0.75
+        },
+        {
+            "origin_room": "kitchen",
+            "destination_room": "right corridor",
+            "connection_type": "door",
+            "width": 1.5,
+            "wall_position": "north",
+            "wall_offset": 7.75
+        },
+        {
+            "origin_room": "left corridor",
+            "destination_room": "living room",
+            "connection_type": "door",
+            "width": 1.5,
+            "wall_position": "north",
+            "wall_offset": 0.75
+        },
+        {
+            "origin_room": "right corridor",
+            "destination_room": "living room",
+            "connection_type": "door",
+            "width": 1.5,
+            "wall_position": "north",
+            "wall_offset": 0.75
+        }
+    ],
+    "pending_rooms": [],
+    "pending_connections": [],
+    "blocked_connections": []
+}

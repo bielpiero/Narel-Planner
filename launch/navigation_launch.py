@@ -119,7 +119,7 @@ def generate_launch_description():
     declare_bond_timeout_cmd = DeclareLaunchArgument(
         'bond_timeout',
         default_value='10.0',
-        description='Tiempo de margen (s) antes de que lifecycle_manager_navigation de por muerto a un nodo y resetee todo el stack',
+        description='Timeout (s) before the navigation lifecycle manager considers a node unresponsive and resets the stack',
     )
 
     load_nodes = GroupAction(
