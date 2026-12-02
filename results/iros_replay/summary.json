@@ -1,0 +1,17 @@
+{
+  "backend": "oracle_replay",
+  "model": null,
+  "options": null,
+  "repetitions": 1,
+  "summary": [
+    {
+      "mode": "oracle_replay",
+      "steps": 35,
+      "exact_match": 1.0,
+      "command_exact_match": 1.0,
+      "task_preservation": 1.0,
+      "errors": 0,
+      "mean_latency_seconds": 0.0007155216286264477
+    }
+  ]
+}

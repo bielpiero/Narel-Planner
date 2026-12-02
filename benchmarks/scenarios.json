@@ -1,0 +1,812 @@
+[
+  {
+    "id": "E01_single",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      }
+    ]
+  },
+  {
+    "id": "E02_sequence",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Visit the left corridor and then the living room.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "left corridor",
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "left corridor",
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "event": "goal_reached",
+        "action_id": "A000001",
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ],
+          "current_room": "left corridor"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E03_append",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "Then return to the kitchen.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "kitchen"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room",
+            "kitchen"
+          ]
+        },
+        "preserve_ids": [
+          "A000001"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E04_insert",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room and then the kitchen.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room",
+                "kitchen"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room",
+            "kitchen"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "Before returning to the kitchen, visit the right corridor.",
+        "operations": {
+          "operations": [
+            {
+              "op": "insert_before",
+              "action_id": "A000002",
+              "targets": [
+                "right corridor"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room",
+            "right corridor",
+            "kitchen"
+          ]
+        },
+        "preserve_ids": [
+          "A000001",
+          "A000002"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E05_remove",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Visit the living room twice.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room",
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room",
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "Skip the second visit.",
+        "operations": {
+          "operations": [
+            {
+              "op": "remove",
+              "action_id": "A000002"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": [
+          "A000001"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E06_replace",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the left corridor and then the kitchen.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "left corridor",
+                "kitchen"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "left corridor",
+            "kitchen"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "Instead of the first destination, go to the right corridor.",
+        "operations": {
+          "operations": [
+            {
+              "op": "replace",
+              "action_id": "A000001",
+              "target": "right corridor"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "right corridor",
+            "kitchen"
+          ]
+        },
+        "preserve_ids": [
+          "A000002"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E07_cancel",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Visit the living room.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "Cancel all destinations.",
+        "operations": {
+          "operations": [
+            {
+              "op": "cancel"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": []
+        },
+        "preserve_ids": []
+      }
+    ]
+  },
+  {
+    "id": "E08_pause_resume",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "Wait here.",
+        "operations": {
+          "operations": [
+            {
+              "op": "pause"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ],
+          "paused": true
+        },
+        "preserve_ids": [
+          "A000001"
+        ]
+      },
+      {
+        "instruction": "Continue.",
+        "operations": {
+          "operations": [
+            {
+              "op": "resume"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ],
+          "paused": false
+        },
+        "preserve_ids": [
+          "A000001"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E09_avoid",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room avoiding the left corridor.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            },
+            {
+              "op": "add_constraint",
+              "target": "left corridor"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ],
+          "avoid": [
+            "left corridor"
+          ]
+        },
+        "preserve_ids": []
+      }
+    ]
+  },
+  {
+    "id": "E10_remove_constraint",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Avoid the left corridor.",
+        "operations": {
+          "operations": [
+            {
+              "op": "add_constraint",
+              "target": "left corridor"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [],
+          "avoid": [
+            "left corridor"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "You may use that corridor again.",
+        "operations": {
+          "operations": [
+            {
+              "op": "remove_constraint",
+              "target": "left corridor"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [],
+          "avoid": []
+        },
+        "preserve_ids": []
+      }
+    ]
+  },
+  {
+    "id": "E11_conflict",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room and avoid the left corridor.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            },
+            {
+              "op": "add_constraint",
+              "target": "left corridor"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ],
+          "avoid": [
+            "left corridor"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "Also avoid the right corridor.",
+        "operations": {
+          "operations": [
+            {
+              "op": "add_constraint",
+              "target": "right corridor"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "reject",
+          "targets": [
+            "living room"
+          ],
+          "avoid": [
+            "left corridor"
+          ]
+        },
+        "preserve_ids": [
+          "A000001"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E12_preference",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room, preferably using the right corridor.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            },
+            {
+              "op": "add_preference",
+              "target": "right corridor"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ],
+          "prefer": [
+            "right corridor"
+          ]
+        },
+        "preserve_ids": []
+      }
+    ]
+  },
+  {
+    "id": "E13_unknown",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the garage.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "garage"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "reject",
+          "targets": []
+        },
+        "preserve_ids": []
+      }
+    ]
+  },
+  {
+    "id": "E14_ambiguity",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Take me there.",
+        "operations": {
+          "operations": [
+            {
+              "op": "clarify",
+              "question": "Which room?"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "clarify",
+          "targets": []
+        },
+        "preserve_ids": []
+      }
+    ]
+  },
+  {
+    "id": "E15_restart",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room and then the kitchen.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room",
+                "kitchen"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room",
+            "kitchen"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "event": "restart",
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room",
+            "kitchen"
+          ],
+          "paused": true
+        }
+      },
+      {
+        "instruction": "Resume the plan.",
+        "operations": {
+          "operations": [
+            {
+              "op": "resume"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room",
+            "kitchen"
+          ],
+          "paused": false
+        },
+        "preserve_ids": [
+          "A000001",
+          "A000002"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E16_failure",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "event": "goal_failed",
+        "action_id": "A000001",
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ],
+          "paused": true
+        }
+      },
+      {
+        "instruction": "Try again.",
+        "operations": {
+          "operations": [
+            {
+              "op": "resume"
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ],
+          "paused": false
+        },
+        "preserve_ids": [
+          "A000001"
+        ]
+      },
+      {
+        "event": "goal_reached",
+        "action_id": "A000001",
+        "expected": {
+          "decision": "accept",
+          "targets": [],
+          "current_room": "living room"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E17_prepend",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Go to the living room.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "First go to the right corridor.",
+        "operations": {
+          "operations": [
+            {
+              "op": "prepend",
+              "targets": [
+                "right corridor"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "right corridor",
+            "living room"
+          ]
+        },
+        "preserve_ids": [
+          "A000001"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E18_atomic",
+    "initial_room": "kitchen",
+    "steps": [
+      {
+        "instruction": "Visit the living room.",
+        "operations": {
+          "operations": [
+            {
+              "op": "append",
+              "targets": [
+                "living room"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "accept",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": []
+      },
+      {
+        "instruction": "Cancel everything and go to the garage.",
+        "operations": {
+          "operations": [
+            {
+              "op": "cancel"
+            },
+            {
+              "op": "append",
+              "targets": [
+                "garage"
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "decision": "reject",
+          "targets": [
+            "living room"
+          ]
+        },
+        "preserve_ids": [
+          "A000001"
+        ]
+      }
+    ]
+  }
+]
